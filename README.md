@@ -8,7 +8,7 @@
 Automatically parses your messages and embeds the images found into your mail,
 replacing the original online-version of the image.
 
-Should work on Laravel 13.x.
+Tested with Laravel 13 on PHP 8.6.1. The Dockerfile pins this PHP version for local tests and CI.
 
 ## Usage
 

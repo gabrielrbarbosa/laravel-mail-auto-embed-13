@@ -148,3 +148,20 @@ jobs:
 
       - name: Execute tests
         run: vendor/bin/phpunit
+
+  php861:
+    name: PHP 8.6.1 - Laravel 13 (Docker)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build PHP 8.6.1 image
+        run: docker build -t mail-auto-embed - < Dockerfile
+      - name: Install dependencies and run strict tests
+        run: |
+          docker run --rm --user "$(id -u):$(id -g)" -e COMPOSER_HOME=/tmp/composer \
+            -v "$PWD:/var/www" mail-auto-embed sh -ec '
+              composer install --no-interaction --prefer-dist
+              vendor/bin/phpunit --display-all-issues --fail-on-warning --fail-on-notice \
+                --fail-on-deprecation --fail-on-phpunit-deprecation
+            '

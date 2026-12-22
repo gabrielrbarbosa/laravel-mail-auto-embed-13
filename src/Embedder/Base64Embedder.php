@@ -25,7 +25,7 @@ class Base64Embedder extends Embedder
     {
         $localFile = str_replace(url('/'), public_path('/'), $url);
         if (file_exists($localFile)) {
-            return $this->fromPath($localFile);
+            return is_file($localFile) ? $this->fromPath($localFile) : $url;
         }
 
         if ($embeddedFromRemoteUrl = $this->fromRemoteUrl($url)) {
@@ -42,7 +42,7 @@ class Base64Embedder extends Embedder
      */
     public function fromPath($path)
     {
-        if (file_exists($path)) {
+        if (is_file($path)) {
             return $this->base64String(mime_content_type($path), file_get_contents($path));
         }
 
@@ -74,7 +74,6 @@ class Base64Embedder extends Embedder
             $raw = curl_exec($ch);
             $httpcode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
             $contentType = curl_getinfo($ch, CURLINFO_CONTENT_TYPE);
-            curl_close($ch);
 
             if ($httpcode == 200) {
                 return $this->base64String($contentType, $raw);

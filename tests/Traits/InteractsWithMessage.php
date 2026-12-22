@@ -91,7 +91,7 @@ trait InteractsWithMessage
 
             // Check if the string is contained within the string
             $this->$method(
-                sprintf('<!-- %s --><img src="%s', $comment, $src),
+                sprintf('<!-- %s --><img src="%s', $comment, $src === '' ? '"' : $src),
                 $this->isLaravel9() ? $body->getHtmlBody() : $body->getBody()
             );
         }

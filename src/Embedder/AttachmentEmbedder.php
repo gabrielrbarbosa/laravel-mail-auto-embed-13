@@ -63,7 +63,7 @@ class AttachmentEmbedder extends Embedder
         $localFile = str_replace(url('/'), public_path(), $url);
 
         if (file_exists($localFile)) {
-            return $this->fromPath($localFile);
+            return is_file($localFile) ? $this->fromPath($localFile) : $url;
         }
 
         if ($embeddedFromRemoteUrl = $this->fromRemoteUrl($url)) {
@@ -81,6 +81,10 @@ class AttachmentEmbedder extends Embedder
      */
     public function fromPath($path)
     {
+        if (!is_file($path)) {
+            return $path;
+        }
+
         return $this->embed(file_get_contents($path), basename($path), mime_content_type($path));
     }
 

@@ -3,81 +3,25 @@
 namespace Eduardokum\LaravelMailAutoEmbed\Tests\Embedder;
 
 use Eduardokum\LaravelMailAutoEmbed\Embedder\AttachmentEmbedder;
-use Eduardokum\LaravelMailAutoEmbed\Tests\fixtures\PictureEntity;
 use Eduardokum\LaravelMailAutoEmbed\Tests\TestCase;
-use Swift_EmbeddedFile;
-use Swift_Message;
+use Eduardokum\LaravelMailAutoEmbed\Tests\Traits\InteractsWithMessage;
 
 class AttachmentEmbedderTest extends TestCase
 {
-    public function testOkAttachment(){
-        $this->assertTrue(true);
+    use InteractsWithMessage;
+
+    public function testLocalImageIsAttachedOnce()
+    {
+        $message = $this->createMessage('<img src="test.png">');
+        $embedder = new AttachmentEmbedder();
+        $usesSymfony = $this->isLaravel9();
+        if ($usesSymfony) {
+            $embedder->setSymfonyMessage($message);
+        } else {
+            $embedder->setSwiftMessage($message);
+        }
+
+        $this->assertStringStartsWith('cid:', $embedder->fromPath(public_path('test.png')));
+        $this->assertCount(1, $usesSymfony ? $message->getAttachments() : $message->getChildren());
     }
-//    /** @var Swift_Message */
-//    private $message;
-//
-//    /** @var AttachmentEmbedder */
-//    private $embedder;
-//
-//    /**
-//     * @before
-//     * @return void
-//     */
-//    protected function setUpEmbedder()
-//    {
-//        $this->message = new Swift_Message();
-//        $this->embedder = new AttachmentEmbedder($this->message);
-//    }
-//
-//    /**
-//     * @return int
-//     */
-//    private function getEmbeddedFilesCount()
-//    {
-//        return collect($this->message->getChildren())
-//            ->filter(
-//                function ($item) {
-//                    return $item instanceof Swift_EmbeddedFile;
-//                }
-//            )
-//            ->count();
-//    }
-//
-//    /**
-//     * @test
-//     */
-//    public function testLocalConversion()
-//    {
-//        $result = $this->embedder->fromUrl('http://localhost/test.png');
-//
-//        $this->assertStringStartsWith('cid:', $result);
-//
-//        $this->assertEquals(1, $this->getEmbeddedFilesCount());
-//    }
-//
-//    /**
-//     * @test
-//     */
-//    public function testEntityConversion()
-//    {
-//        $picture = new PictureEntity();
-//
-//        $result = $this->embedder->fromEntity($picture);
-//
-//        $this->assertStringStartsWith('cid:', $result);
-//
-//        $this->assertEquals(1, $this->getEmbeddedFilesCount());
-//    }
-//
-//    /**
-//     * @test
-//     */
-//    public function testRemoteUrl()
-//    {
-//        $result = $this->embedder->fromRemoteUrl('https://via.placeholder.com/1');
-//
-//        $this->assertStringStartsWith('cid:', $result);
-//
-//        $this->assertEquals(1, $this->getEmbeddedFilesCount());
-//    }
 }

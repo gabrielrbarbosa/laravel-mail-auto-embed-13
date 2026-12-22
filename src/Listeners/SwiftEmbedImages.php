@@ -124,7 +124,7 @@ class SwiftEmbedImages implements Swift_Events_SendListener
             \assert($image instanceof DOMElement);
 
             // Skip if embed is not required
-            if ($this->needsEmbed($image)) {
+            if ($this->needsEmbed($image) && $image->getAttribute('src') !== '') {
                 // Get proper embedder
                 $embedder = $this->getEmbedder($image);
 
@@ -227,15 +227,15 @@ class SwiftEmbedImages implements Swift_Events_SendListener
         $publicPath = app()->bound('path.public') ? public_path($src) : null;
         $storagePath = app()->bound('path.storage') ? storage_path($src) : null;
         $storageAppPath = app()->bound('path.storage') ? storage_path("app/$src") : null;
-        if (file_exists($src)) {
+        if (is_file($src)) {
             return $embedder->fromPath($src);
-        } elseif ($publicPath && file_exists($publicPath)) { // Try to guess where the file is at that priority level
+        } elseif ($publicPath && is_file($publicPath)) { // Try to guess where the file is at that priority level
             return $embedder->fromPath($publicPath);
-        } elseif ($appPath && file_exists($appPath)) {
+        } elseif ($appPath && is_file($appPath)) {
             return $embedder->fromPath($appPath);
-        } elseif ($storagePath && file_exists($storagePath)) {
+        } elseif ($storagePath && is_file($storagePath)) {
             return $embedder->fromPath($storagePath);
-        } elseif ($storageAppPath && file_exists($storageAppPath)) {
+        } elseif ($storageAppPath && is_file($storageAppPath)) {
             return $embedder->fromPath($storageAppPath);
         }
 
